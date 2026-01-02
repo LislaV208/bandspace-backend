@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Użytkownik (Mapowanie z Firebase Auth)
+model User {
+  id          String   @id // Firebase UID
+  email       String   @unique
+  displayName String?
+  photoURL    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships Member[] // Relacja do zespołów
+}
+
+// Zespół
+model Band {
+  id        String   @id @default(uuid())
+  name      String
+  // slug usunięty - identyfikacja po ID (Workspace Model)
+  createdAt DateTime @default(now())
+
+  members Member[]
+  songs   Song[]
+  events  Event[]
+}
+
+// Członek zespołu (Rola)
+model Member {
+  id   String @id @default(uuid())
+  role Role   @default(MEMBER)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  bandId String
+  band   Band   @relation(fields: [bandId], references: [id])
+
+  @@unique([userId, bandId])
+}
+
+enum Role {
+  ADMIN // Może edytować skład, usuwać zespół
+  MEMBER // Może dodawać utwory, edytować kalendarz
+  GUEST // Tylko odczyt
+}
+
+// Muzyka (Repertuar)
+model Song {
+  id     String     @id @default(uuid())
+  title  String
+  status SongStatus @default(WIP)
+  bpm    Int?
+  key    String?
+  lyrics String?    @db.Text
+
+  bandId String
+  band   Band   @relation(fields: [bandId], references: [id])
+
+  versions  SongVersion[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model SongVersion {
+  id        String      @id @default(uuid())
+  name      String // np. "V1", "Live recording"
+  fileUrl   String // URL do Storage
+  type      VersionType @default(DEMO)
+  changelog String?
+
+  songId String
+  song   Song   @relation(fields: [songId], references: [id])
+
+  uploadedBy String // UID użytkownika
+  createdAt  DateTime @default(now())
+}
+
+enum SongStatus {
+  SKETCH
+  WIP
+  READY
+}
+
+enum VersionType {
+  DEMO
+  REHEARSAL
+  MIX
+  MASTER
+}
+
+// Kalendarz (Wydarzenia)
+model Event {
+  id       String    @id @default(uuid())
+  type     EventType
+  name     String? // Np. "Koncert w Starym Klasztorze"
+  location String?
+
+  startDateTime DateTime
+  endDateTime   DateTime?
+
+  status EventStatus @default(CONFIRMED)
+  notes  String?     @db.Text
+
+  bandId String
+  band   Band   @relation(fields: [bandId], references: [id])
+}
+
+enum EventType {
+  CONCERT
+  REHEARSAL
+  STUDIO
+  TRANSPORT
+  OTHER
+}
+
+enum EventStatus {
+  CONFIRMED
+  TENTATIVE
+  CANCELLED
+}
