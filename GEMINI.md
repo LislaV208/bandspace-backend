@@ -11,7 +11,7 @@
 - **Database:** PostgreSQL
 - **ORM:** Prisma
 - **Authentication:** Firebase Auth
-- **Storage:** Firebase Storage (planned)
+- **Storage:** Firebase Storage (to be discussed)
 - **Testing:** Jest (Unit & E2E)
 - **Linting/Formatting:** ESLint, Prettier
 
@@ -36,7 +36,3 @@
 4.  **Testing:** All new features must have unit tests (`.spec.ts`) and optionally e2e tests.
 5.  **Style:** Follow the existing `.prettierrc` and `eslint.config.mjs`.
 6.  **Documentation:** Keep `GEMINI.md` updated with high-level architectural decisions.
-
-## References
-- `docs/backend_structure_v1.md` - Technical Specification.
-- `docs/1_core/` - Core module detailed specs.
