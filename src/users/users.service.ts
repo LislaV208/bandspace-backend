@@ -20,7 +20,7 @@ export class UsersService {
    * On subsequent logins: Updates only the email to ensure account consistency.
    */
   async createOrUpdate(decodedToken: DecodedIdToken): Promise<User> {
-    const { uid, email, display_name, picture } = decodedToken;
+    const { uid, email, name, picture } = decodedToken;
 
     return this.db.client.user.upsert({
       where: { id: uid },
@@ -32,7 +32,7 @@ export class UsersService {
       create: {
         id: uid,
         email: email!,
-        displayName: display_name,
+        displayName: name,
         photoURL: picture,
       },
     });
