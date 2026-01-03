@@ -8,10 +8,10 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import type { User } from '@prisma/client';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
+import { UserModel } from './models/user.model';
 
 @Controller('users')
 @UseGuards(AuthGuard('firebase'))
@@ -19,13 +19,13 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
-  getProfile(@CurrentUser() user: User) {
+  getProfile(@CurrentUser() user: UserModel): UserModel {
     return user;
   }
 
   @Patch('me')
   @UsePipes(new ValidationPipe({ whitelist: true }))
-  updateProfile(@CurrentUser() user: User, @Body() dto: UpdateUserDto) {
+  updateProfile(@CurrentUser() user: UserModel, @Body() dto: UpdateUserDto): Promise<UserModel> {
     return this.usersService.updateProfile(user.id, dto);
   }
 }

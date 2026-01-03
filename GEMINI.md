@@ -17,7 +17,11 @@
 
 ## Architecture & Conventions
 - **Modular Architecture:** The system is built in modules.
-- **API Style:** REST API with `class-validator` DTOs.
+- **API Style:** REST API with `class-validator` DTOs for input.
+- **Domain Models (Clean Architecture):**
+    - **Service Layer Responsibility:** Services must hide Prisma implementation details (e.g., `Prisma.UserGetPayload`). They map raw database results to **Domain Models** (e.g., `UserModel`, `BandModel`).
+    - **Controller Layer:** Controllers operate ONLY on Domain Models. They receive Models from Services and return them to the client.
+    - **Prisma Types:** Used strictly inside Services.
 - **Authentication:** Bearer Token (Firebase ID Token) guarded endpoints.
 - **Database Schema:** Defined in Prisma (User, Band, Member, etc.).
 
@@ -27,12 +31,13 @@
 - **Key Flows:**
     - Login (Firebase verification -> DB User create/update).
     - Create Band (Transaction: Band + Admin Member).
-    - Workspace Switching.
+    - Workspace Switching (Handled by Frontend Context based on `User.memberships`).
 
 ## Development Rules
 1.  **Clean Code:** Write readable, maintainable, and self-documenting code.
-2.  **Modular Architecture:** Maintain a strict separation of concerns using NestJS modules.
-3.  **Strong Typing:** Leverage TypeScript's advanced typing features. No `any` allowed. Use DTOs, interfaces, and union types.
-4.  **Testing:** All new features must have unit tests (`.spec.ts`) and optionally e2e tests.
-5.  **Style:** Follow the existing `.prettierrc` and `eslint.config.mjs`.
-6.  **Documentation:** Keep `GEMINI.md` updated with high-level architectural decisions.
+2.  **No Technical Debt:** Do not expose internal ORM types (Prisma) to the Controller layer. Use explicit Domain Models.
+3.  **Modular Architecture:** Maintain a strict separation of concerns using NestJS modules.
+4.  **Strong Typing:** Leverage TypeScript's advanced typing features. No `any` allowed. Use DTOs, interfaces, and union types.
+5.  **Testing:** All new features must have unit tests (`.spec.ts`) and optionally e2e tests.
+6.  **Style:** Follow the existing `.prettierrc` and `eslint.config.mjs`.
+7.  **Documentation:** Keep `GEMINI.md` updated with high-level architectural decisions.

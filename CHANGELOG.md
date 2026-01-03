@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-01-03
+### Added
+- **Bands Module:**
+    - `POST /bands`: Create a new band with transactional creation of an ADMIN member.
+    - `GET /bands`: Retrieve list of bands the user belongs to.
+- **Domain Models Layer:** Introduced a dedicated layer for business models (`UserModel`, `BandModel`, `MemberModel`) to separate API contracts from database entities.
+- **Session Cookie Support:** Updated `FirebaseStrategy` to support both ID Tokens (mobile) and Session Cookies (web) using `verifySessionCookie`.
+
+### Changed
+- **Service Refactoring:** Services now map raw Prisma database payloads to Domain Models using `class-transformer`.
+- **API Contract:** `GET /users/me` now includes full `memberships` and `band` data, enabling rich context on the frontend from the first request.
+- **Technical Cleanup:** 
+    - Centralized Prisma `include` logic in `UsersService` to ensure consistency.
+    - Removed redundant technical debt by enforcing strict typing for API responses.
+
 ## [0.2.0] - 2026-01-03
 ### Added
 - **CORS Support:** Enabled Cross-Origin Resource Sharing to allow communication from the Frontend application.

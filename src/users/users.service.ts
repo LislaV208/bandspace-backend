@@ -1,33 +1,49 @@
 import { Injectable } from '@nestjs/common';
-import { User } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { plainToInstance } from 'class-transformer';
 import { DecodedIdToken } from 'firebase-admin/auth';
 import { DatabaseService } from '../database/database.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UserModel } from './models/user.model';
+
+// Definicja standardowego zakresu danych użytkownika
+const USER_INCLUDE = {
+  memberships: {
+    include: {
+      band: true,
+    },
+  },
+} satisfies Prisma.UserInclude;
+
+// Typ pomocniczy dla Prisma Payload
+type UserWithMemberships = Prisma.UserGetPayload<{
+  include: typeof USER_INCLUDE;
+}>;
 
 @Injectable()
 export class UsersService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findOne(id: string): Promise<User | null> {
-    return this.db.client.user.findUnique({
+  async findOne(id: string): Promise<UserModel | null> {
+    const user = await this.db.client.user.findUnique({
       where: { id },
+      include: USER_INCLUDE,
     });
+
+    if (!user) return null;
+    return this.mapToModel(user);
   }
 
   /**
    * Synchronizes Firebase user with local database.
-   * On first login: Creates user with all Firebase data.
-   * On subsequent logins: Updates only the email to ensure account consistency.
    */
-  async createOrUpdate(decodedToken: DecodedIdToken): Promise<User> {
+  async createOrUpdate(decodedToken: DecodedIdToken): Promise<UserModel> {
     const { uid, email, name, picture } = decodedToken;
 
-    return this.db.client.user.upsert({
+    const user = await this.db.client.user.upsert({
       where: { id: uid },
       update: {
         email: email!,
-        // Note: We do NOT update displayName/photoURL here.
-        // We respect user's manual changes made in BandSpace profile settings.
       },
       create: {
         id: uid,
@@ -35,15 +51,25 @@ export class UsersService {
         displayName: name,
         photoURL: picture,
       },
+      include: USER_INCLUDE,
     });
+
+    return this.mapToModel(user);
   }
 
-  async updateProfile(id: string, dto: UpdateUserDto): Promise<User> {
-    return this.db.client.user.update({
+  async updateProfile(id: string, dto: UpdateUserDto): Promise<UserModel> {
+    const user = await this.db.client.user.update({
       where: { id },
       data: {
         ...dto,
       },
+      include: USER_INCLUDE,
     });
+
+    return this.mapToModel(user);
+  }
+
+  private mapToModel(user: UserWithMemberships): UserModel {
+    return plainToInstance(UserModel, user, { excludeExtraneousValues: true });
   }
 }

@@ -16,10 +16,25 @@ export class FirebaseStrategy extends PassportStrategy(Strategy, 'firebase') {
   }
 
   async validate(token: string) {
+    let decodedToken;
     try {
-      const decodedToken = await this.firebaseService
-        .getAuth()
-        .verifyIdToken(token);
+      // 1. Try verifying as ID Token (Mobile/Client SDK)
+      decodedToken = await this.firebaseService.getAuth().verifyIdToken(token);
+    } catch (idTokenError) {
+      try {
+        // 2. Fallback: Try verifying as Session Cookie (Web/Next.js Middleware)
+        decodedToken = await this.firebaseService
+          .getAuth()
+          .verifySessionCookie(token, true /** checkRevoked */);
+      } catch (sessionCookieError) {
+        this.logger.error(
+          `Token validation failed. ID Token: ${idTokenError.message}. Session Cookie: ${sessionCookieError.message}`,
+        );
+        throw new UnauthorizedException('Invalid auth token or session cookie');
+      }
+    }
+
+    try {
       const user = await this.authService.authenticateUser(decodedToken);
 
       if (!user) {
@@ -28,8 +43,8 @@ export class FirebaseStrategy extends PassportStrategy(Strategy, 'firebase') {
 
       return user;
     } catch (error) {
-      this.logger.error(`Token validation failed: ${error.message}`);
-      throw new UnauthorizedException('Invalid auth token');
+      this.logger.error(`User authentication failed: ${error.message}`);
+      throw new UnauthorizedException('User authentication failed');
     }
   }
 }
