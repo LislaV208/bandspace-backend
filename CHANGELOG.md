@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-01-03
+### Added
+- **CORS Support:** Enabled Cross-Origin Resource Sharing to allow communication from the Frontend application.
+- **Environment Variables:** Added `FRONTEND_URL` and `PORT` to `.env` for better environment configuration.
+
+### Changed
+- **Port Management:** Standardized the Backend port to `3001` to avoid conflicts with the Frontend (running on `3000`).
+- **CORS Configuration:** Replaced hardcoded origin with dynamic environment variable `FRONTEND_URL`.
+
+### Naprawiono
+- **User Profile Mapping:** Fixed a bug where `displayName` was not being saved during account creation. Corrected field mapping from Firebase Token (`name` field) in `UsersService`.
+
 ## [0.1.0] - 2026-01-02
 ### Added
 - **Database Architecture:**
