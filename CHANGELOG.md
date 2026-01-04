@@ -1,59 +1,67 @@
-# Changelog
+# Changelog - BandSpace Backend
 
-All notable changes to the "BandSpace Backend" project will be documented in this file.
+Wszystkie istotne zmiany w projekcie będą dokumentowane w tym pliku.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [2026-01-04] - System Zaproszeń & Refaktoryzacja Bazy
 
-## [Unreleased]
+### Dodano
+- **Invitations System:**
+    - **Migracja Bazy Danych:** Dodano tabelę `BandInvitation` do schematu, aby zarządzać tokenami zaproszeń.
+    - **API Endpoint:** `POST /bands/:id/invitations` - Generuje unikalny link zaproszeniowy ważny 7 dni.
+    - **Logika Singleton:** Zaimplementowano logikę zwracania istniejącego, aktywnego tokenu zamiast generowania duplikatów (zapobieganie spamowi).
+    - **Logika Odliczania:** Backend teraz oblicza i zwraca `daysRemaining` dla zaproszeń.
+- **Service Layer:** Utworzono `InvitationsService` z poprawnym mapowaniem modelu domenowego (`BandInvitationModel`) i obsługą transakcji.
 
-## [0.3.0] - 2026-01-03
-### Added
+## [2026-01-03] - Moduł Zespołów & Modele Domenowe
+
+### Dodano
 - **Bands Module:**
-    - `POST /bands`: Create a new band with transactional creation of an ADMIN member.
-    - `GET /bands`: Retrieve list of bands the user belongs to.
-- **Domain Models Layer:** Introduced a dedicated layer for business models (`UserModel`, `BandModel`, `MemberModel`) to separate API contracts from database entities.
-- **Session Cookie Support:** Updated `FirebaseStrategy` to support both ID Tokens (mobile) and Session Cookies (web) using `verifySessionCookie`.
+    - `POST /bands`: Tworzenie nowego zespołu z transakcyjnym utworzeniem członka o roli ADMIN.
+    - `GET /bands`: Pobieranie listy zespołów, do których należy użytkownik.
+- **Warstwa Modeli Domenowych:** Wprowadzono dedykowaną warstwę modeli biznesowych (`UserModel`, `BandModel`, `MemberModel`) oddzielającą kontrakty API od encji bazy danych.
+- **Obsługa Session Cookie:** Zaktualizowano `FirebaseStrategy` o obsługę `verifySessionCookie` (dla Weba) obok ID Tokenów (dla Mobile).
 
-### Changed
-- **Service Refactoring:** Services now map raw Prisma database payloads to Domain Models using `class-transformer`.
-- **API Contract:** `GET /users/me` now includes full `memberships` and `band` data, enabling rich context on the frontend from the first request.
-- **Technical Cleanup:** 
-    - Centralized Prisma `include` logic in `UsersService` to ensure consistency.
-    - Removed redundant technical debt by enforcing strict typing for API responses.
+### Zmieniono
+- **Refaktoryzacja Serwisów:** Serwisy mapują teraz surowe wyniki z Prismy na Modele Domenowe przy użyciu `class-transformer`.
+- **Kontrakt API:** `GET /users/me` zawiera teraz pełne dane `memberships` i `band`, co umożliwia zbudowanie bogatego kontekstu na frontendzie już przy pierwszym zapytaniu.
+- **Porządki Techniczne:**
+    - Scentralizowano logikę `include` Prismy w `UsersService` dla zachowania spójności.
+    - Usunięto dług techniczny poprzez wymuszenie ścisłego typowania odpowiedzi API.
 
-## [0.2.0] - 2026-01-03
-### Added
-- **CORS Support:** Enabled Cross-Origin Resource Sharing to allow communication from the Frontend application.
-- **Environment Variables:** Added `FRONTEND_URL` and `PORT` to `.env` for better environment configuration.
+## [2026-01-03] - Konfiguracja Środowiska (Early Session)
 
-### Changed
-- **Port Management:** Standardized the Backend port to `3001` to avoid conflicts with the Frontend (running on `3000`).
-- **CORS Configuration:** Replaced hardcoded origin with dynamic environment variable `FRONTEND_URL`.
+### Dodano
+- **Obsługa CORS:** Włączono Cross-Origin Resource Sharing dla komunikacji z aplikacją frontendową.
+- **Zmienne Środowiskowe:** Dodano `FRONTEND_URL` i `PORT` do `.env` dla lepszej konfiguracji.
+
+### Zmieniono
+- **Zarządzanie Portami:** Ustandaryzowano port Backendu na `3001` (aby uniknąć konfliktu z Frontendem `3000`).
+- **Konfiguracja CORS:** Zastąpiono sztywny origin dynamiczną zmienną środowiskową `FRONTEND_URL`.
 
 ### Naprawiono
-- **User Profile Mapping:** Fixed a bug where `displayName` was not being saved during account creation. Corrected field mapping from Firebase Token (`name` field) in `UsersService`.
+- **Mapowanie Profilu Użytkownika:** Naprawiono błąd, przez który `displayName` nie zapisywał się podczas tworzenia konta (poprawiono mapowanie pola `name` z tokenu Firebase w `UsersService`).
 
-## [0.1.0] - 2026-01-02
-### Added
-- **Database Architecture:**
-    - Integrated **Prisma 7** with PostgreSQL using Docker.
-    - Implemented **Prisma Driver Adapters** (`@prisma/adapter-pg`) for modern connection management.
-    - Defined initial schema (`User`, `Band`, `Member`, `Song`, `Event`).
-- **Authentication System:**
-    - Integrated **Firebase Admin SDK** for secure token verification.
-    - Implemented `PassportModule` with `FirebaseStrategy` for Bearer Token authentication.
-    - Created `AuthGuard('firebase')` and custom `@CurrentUser()` decorator.
-- **User Management (UsersModule):**
-    - Implemented "Just-in-Time" user provisioning (automatic upsert on login).
-    - Added smart profile synchronization logic (Email synced on login; Display Name/Photo respected after initial setup).
-    - `GET /users/me`: Endpoint to retrieve authenticated user profile.
-    - `PATCH /users/me`: Endpoint to update user profile (`displayName`, `photoURL`) with `class-validator`.
+## [2026-01-02] - Inicjalizacja & Core Auth
 
-### Changed
-- Refactored `DatabaseService` to use composition and Prisma Driver Adapter instead of inheritance.
-- Replaced temporary `AppController` auth endpoints with a dedicated `UsersModule`.
+### Dodano
+- **Architektura Bazy Danych:**
+    - Integracja **Prisma 7** z PostgreSQL (Docker).
+    - Implementacja **Prisma Driver Adapters** (`@prisma/adapter-pg`) dla nowoczesnego zarządzania połączeniami.
+    - Definicja początkowego schematu (`User`, `Band`, `Member`, `Song`, `Event`).
+- **System Autentykacji:**
+    - Integracja **Firebase Admin SDK** do weryfikacji tokenów.
+    - Implementacja `PassportModule` z `FirebaseStrategy` (Bearer Token).
+    - Stworzenie `AuthGuard('firebase')` i dekoratora `@CurrentUser()`.
+- **Zarządzanie Użytkownikami (UsersModule):**
+    - Implementacja "Just-in-Time" provisioning (automatyczny upsert przy logowaniu).
+    - Inteligentna synchronizacja profilu (Email zawsze aktualizowany; Display Name/Photo szanowane po pierwszej konfiguracji).
+    - `GET /users/me`: Endpoint pobierający profil.
+    - `PATCH /users/me`: Endpoint aktualizujący profil (`displayName`, `photoURL`) z walidacją `class-validator`.
 
-### Technical Decisions
-- Adopted "Service as Repository" pattern for initial development speed and simplicity.
-- Configured local environment handling for Firebase Credentials (`firebase-service-account.json` or Environment Variables).
+### Zmieniono
+- Refaktoryzacja `DatabaseService` (kompozycja zamiast dziedziczenia).
+- Zastąpienie tymczasowych endpointów auth w `AppController` dedykowanym `UsersModule`.
+
+### Decyzje Techniczne
+- Przyjęcie wzorca "Service as Repository" dla szybkości rozwoju w fazie początkowej.
+- Konfiguracja obsługi poświadczeń Firebase przez zmienne środowiskowe.

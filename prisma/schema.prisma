@@ -25,9 +25,23 @@ model Band {
   // slug usunięty - identyfikacja po ID (Workspace Model)
   createdAt DateTime @default(now())
 
-  members Member[]
-  songs   Song[]
-  events  Event[]
+  members     Member[]
+  invitations BandInvitation[]
+  songs       Song[]
+  events      Event[]
+}
+
+// Zaproszenie do zespołu
+model BandInvitation {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  bandId    String
+  band      Band     @relation(fields: [bandId], references: [id])
+  
+  expiresAt DateTime
+  usedCount Int      @default(0)
+  
+  createdAt DateTime @default(now())
 }
 
 // Członek zespołu (Rola)

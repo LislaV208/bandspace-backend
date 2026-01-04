@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { DatabaseService } from '../database/database.service';
 import { CreateBandDto } from './dto/create-band.dto';
@@ -46,5 +46,31 @@ export class BandsService {
     });
 
     return plainToInstance(BandModel, bands, { excludeExtraneousValues: true });
+  }
+
+  async findOne(userId: string, bandId: string): Promise<BandModel> {
+    const band = await this.db.client.band.findFirst({
+      where: {
+        id: bandId,
+        members: {
+          some: {
+            userId,
+          },
+        },
+      },
+      include: {
+        members: {
+          include: {
+            user: true,
+          },
+        },
+      },
+    });
+
+    if (!band) {
+      throw new NotFoundException('Band not found or you are not a member');
+    }
+
+    return plainToInstance(BandModel, band, { excludeExtraneousValues: true });
   }
 }
