@@ -40,4 +40,5 @@
 4.  **Strong Typing:** Leverage TypeScript's advanced typing features. No `any` allowed. Use DTOs, interfaces, and union types.
 5.  **Testing:** All new features must have unit tests (`.spec.ts`) and optionally e2e tests.
 6.  **Style:** Follow the existing `.prettierrc` and `eslint.config.mjs`.
-7.  **Documentation:** Keep `GEMINI.md` updated with high-level architectural decisions.
+7.  **Error Messages:** All error messages returned by the API (e.g., in exceptions) MUST be in Polish.
+8.  **Documentation:** Keep `GEMINI.md` updated with high-level architectural decisions.

@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './users/users.module';
 import { BandsModule } from './bands/bands.module';
+import { SongsModule } from './songs/songs.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { BandsModule } from './bands/bands.module';
     AuthModule,
     UsersModule,
     BandsModule,
+    SongsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

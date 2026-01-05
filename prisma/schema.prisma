@@ -68,7 +68,7 @@ enum Role {
 model Song {
   id     String     @id @default(uuid())
   title  String
-  status SongStatus @default(WIP)
+  status SongStatus @default(IN_PROGRESS)
   bpm    Int?
   key    String?
   lyrics String?    @db.Text
@@ -97,7 +97,7 @@ model SongVersion {
 
 enum SongStatus {
   SKETCH
-  WIP
+  IN_PROGRESS
   READY
 }
 

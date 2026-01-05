@@ -68,7 +68,7 @@ export class BandsService {
     });
 
     if (!band) {
-      throw new NotFoundException('Band not found or you are not a member');
+      throw new NotFoundException('Zespół nie został znaleziony lub nie jesteś jego członkiem');
     }
 
     return plainToInstance(BandModel, band, { excludeExtraneousValues: true });

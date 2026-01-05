@@ -91,8 +91,8 @@ export class InvitationsService {
       },
     });
 
-    if (!invitation || invitation.expiresAt < new Date()) {
-      throw new NotFoundException('Invitation not found or expired');
+    if (!invitation) {
+      throw new NotFoundException('Zaproszenie nie zostało znalezione lub wygasło');
     }
 
     return invitation;

@@ -2,6 +2,26 @@
 
 Wszystkie istotne zmiany w projekcie będą dokumentowane w tym pliku.
 
+## [2026-01-05] - Moduł Muzyka (CRUD Utworów)
+
+### Dodano
+- **Songs Module:**
+    - Pełna implementacja CRUD dla utworów (`GET`, `POST`, `PATCH`, `DELETE`).
+    - Endpointy: `/bands/:bandId/songs` (lista/tworzenie) oraz `/bands/:bandId/songs/:id` (szczegóły/edycja/usuwanie).
+    - Walidacja danych przy użyciu `CreateSongDto` i `UpdateSongDto`.
+- **Domain Models:** Utworzono `SongModel` z automatycznym mapowaniem typów Prisma.
+- **Bezpieczeństwo:** Implementacja weryfikacji członkostwa w zespole przed każdą operacją na utworze.
+
+### Zmieniono
+- **Schemat Bazy Danych:**
+    - Zmiana statusu `WIP` na bardziej opisowy `IN_PROGRESS` w enumie `SongStatus`.
+    - Aktualizacja istniejących rekordów w bazie danych (skrypt migracyjny).
+- **Lokalizacja:** Wszystkie komunikaty błędów zwracane przez API zostały przetłumaczone na język polski.
+- **Standardy:** Dodano wymóg stosowania języka polskiego w komunikatach błędów do `GEMINI.md`.
+
+### Naprawiono
+- **Prisma Client:** Zsynchronizowano wygenerowanego klienta z nowym enumem statusów.
+
 ## [2026-01-05] - System Akceptacji Zaproszeń
 
 ### Dodano
