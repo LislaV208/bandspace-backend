@@ -2,6 +2,18 @@
 
 Wszystkie istotne zmiany w projekcie będą dokumentowane w tym pliku.
 
+## [2026-01-05] - System Akceptacji Zaproszeń
+
+### Dodano
+- **Invitations API:**
+    - Utworzono `InvitationsController` do obsługi akcji opartych na tokenach.
+    - `GET /invitations/:token`: Publiczny endpoint zwracający szczegóły zespołu (nazwa, bandId) dla odbiorców zaproszeń.
+    - `POST /invitations/:token/accept`: Endpoint chroniony pozwalający zalogowanemu użytkownikowi dołączyć do zespołu.
+- **Bands Module:** Zarejestrowano `InvitationsController` w module zespołów.
+
+### Zmieniono
+- **Model Odpowiedzi:** Dodano `bandId` do danych zaproszenia, aby umożliwić frontendowi weryfikację istniejącego członkostwa.
+
 ## [2026-01-04] - System Zaproszeń & Refaktoryzacja Bazy
 
 ### Dodano
