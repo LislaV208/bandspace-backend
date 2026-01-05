@@ -2,6 +2,25 @@
 
 Wszystkie istotne zmiany w projekcie będą dokumentowane w tym pliku.
 
+## [2026-01-05] - Moduł Muzyka (Wersjonowanie & Storage)
+
+### Dodano
+- **Storage Module:**
+    - Integracja z **Cloudflare R2** (kompatybilne z S3) przy użyciu AWS SDK v3.
+    - Implementacja wzorca **Presigned URLs** dla bezpiecznego przesyłania i pobierania plików (bez obciążania serwera transferem).
+    - Metody `getSignedUploadUrl` (15 min) i `getSignedDownloadUrl` (1h).
+- **Songs Versioning:**
+    - Dodano model `SongVersion` z obsługą relacji `uploadedBy` (jako lekki obiekt autora).
+    - Endpoint `POST /bands/:id/songs/upload-url`: Generowanie bezpiecznego linku do uploadu pliku audio.
+    - Endpoint `POST /bands/:id/songs/:id/versions`: Rejestracja nowej wersji utworu po uploadzie.
+    - Endpoint `GET /bands/:id/songs/:id/versions`: Pobieranie historii wersji.
+- **Optymalizacja API:**
+    - Model `Song` zwraca teraz pole `latestVersion` (obiekt) zamiast pełnej listy wersji, co pozwala na natychmiastowe odtwarzanie z listy utworów.
+    - "Lazy Loading" dla pełnej historii wersji.
+
+### Zmieniono
+- **Songs Service:** Refaktoryzacja w celu obsługi logiki podpisywania URL-i przy każdym odczycie utworu.
+
 ## [2026-01-05] - Moduł Muzyka (CRUD Utworów)
 
 ### Dodano

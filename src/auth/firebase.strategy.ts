@@ -30,7 +30,9 @@ export class FirebaseStrategy extends PassportStrategy(Strategy, 'firebase') {
         this.logger.error(
           `Token validation failed. ID Token: ${idTokenError.message}. Session Cookie: ${sessionCookieError.message}`,
         );
-        throw new UnauthorizedException('Nieprawidłowy token autoryzacji lub ciasteczko sesji');
+        throw new UnauthorizedException(
+          'Nieprawidłowy token autoryzacji lub ciasteczko sesji',
+        );
       }
     }
 
@@ -38,7 +40,9 @@ export class FirebaseStrategy extends PassportStrategy(Strategy, 'firebase') {
       const user = await this.authService.authenticateUser(decodedToken);
 
       if (!user) {
-        throw new UnauthorizedException('Nie udało się uwierzytelnić użytkownika');
+        throw new UnauthorizedException(
+          'Nie udało się uwierzytelnić użytkownika',
+        );
       }
 
       return user;

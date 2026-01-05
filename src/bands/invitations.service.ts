@@ -92,7 +92,9 @@ export class InvitationsService {
     });
 
     if (!invitation) {
-      throw new NotFoundException('Zaproszenie nie zostało znalezione lub wygasło');
+      throw new NotFoundException(
+        'Zaproszenie nie zostało znalezione lub wygasło',
+      );
     }
 
     return invitation;

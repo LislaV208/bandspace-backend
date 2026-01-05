@@ -1,5 +1,6 @@
 import { Expose, Type } from 'class-transformer';
 import { SongStatus } from '@prisma/client';
+import { SongVersionModel } from './song-version.model';
 
 export class SongModel {
   @Expose()
@@ -22,6 +23,10 @@ export class SongModel {
 
   @Expose()
   bandId: string;
+
+  @Expose()
+  @Type(() => SongVersionModel)
+  latestVersion: SongVersionModel | null;
 
   @Expose()
   createdAt: Date;

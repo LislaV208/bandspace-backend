@@ -26,7 +26,10 @@ export class BandsController {
 
   @Post()
   @UsePipes(new ValidationPipe({ whitelist: true }))
-  create(@CurrentUser() user: UserModel, @Body() createBandDto: CreateBandDto): Promise<BandModel> {
+  create(
+    @CurrentUser() user: UserModel,
+    @Body() createBandDto: CreateBandDto,
+  ): Promise<BandModel> {
     return this.bandsService.create(user.id, createBandDto);
   }
 
@@ -36,12 +39,18 @@ export class BandsController {
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: UserModel, @Param('id') id: string): Promise<BandModel> {
+  findOne(
+    @CurrentUser() user: UserModel,
+    @Param('id') id: string,
+  ): Promise<BandModel> {
     return this.bandsService.findOne(user.id, id);
   }
 
   @Post(':id/invitations')
-  createInvitation(@CurrentUser() user: UserModel, @Param('id') bandId: string) {
+  createInvitation(
+    @CurrentUser() user: UserModel,
+    @Param('id') bandId: string,
+  ) {
     return this.invitationsService.createInvitation(user.id, bandId);
   }
 }

@@ -9,7 +9,10 @@ import { BandModel } from './models/band.model';
 export class BandsService {
   constructor(private readonly db: DatabaseService) {}
 
-  async create(userId: string, createBandDto: CreateBandDto): Promise<BandModel> {
+  async create(
+    userId: string,
+    createBandDto: CreateBandDto,
+  ): Promise<BandModel> {
     const band = await this.db.client.$transaction(async (tx) => {
       // 1. Create the band
       const band = await tx.band.create({
@@ -68,7 +71,9 @@ export class BandsService {
     });
 
     if (!band) {
-      throw new NotFoundException('Zespół nie został znaleziony lub nie jesteś jego członkiem');
+      throw new NotFoundException(
+        'Zespół nie został znaleziony lub nie jesteś jego członkiem',
+      );
     }
 
     return plainToInstance(BandModel, band, { excludeExtraneousValues: true });

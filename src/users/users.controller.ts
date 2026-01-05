@@ -25,7 +25,10 @@ export class UsersController {
 
   @Patch('me')
   @UsePipes(new ValidationPipe({ whitelist: true }))
-  updateProfile(@CurrentUser() user: UserModel, @Body() dto: UpdateUserDto): Promise<UserModel> {
+  updateProfile(
+    @CurrentUser() user: UserModel,
+    @Body() dto: UpdateUserDto,
+  ): Promise<UserModel> {
     return this.usersService.updateProfile(user.id, dto);
   }
 }

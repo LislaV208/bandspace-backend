@@ -16,6 +16,7 @@ model User {
   updatedAt   DateTime @updatedAt
 
   memberships Member[] // Relacja do zespołów
+  uploadedVersions SongVersion[]
 }
 
 // Zespół
@@ -92,6 +93,7 @@ model SongVersion {
   song   Song   @relation(fields: [songId], references: [id])
 
   uploadedBy String // UID użytkownika
+  user       User   @relation(fields: [uploadedBy], references: [id])
   createdAt  DateTime @default(now())
 }
 

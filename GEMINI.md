@@ -11,7 +11,7 @@
 - **Database:** PostgreSQL
 - **ORM:** Prisma
 - **Authentication:** Firebase Auth
-- **Storage:** Firebase Storage (to be discussed)
+- **Storage:** Cloudflare R2 (S3 Compatible) - Presigned URLs pattern
 - **Testing:** Jest (Unit & E2E)
 - **Linting/Formatting:** ESLint, Prettier
 
